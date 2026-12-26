@@ -22,8 +22,9 @@ $canEdit	= $this->item->params->get('access-edit');
 	<?php endif; ?>
 	
 	<div class="tileHeader">
-		<?php if(@isset($this->item->xreference) && @$this->item->xreference != ''): ?>
-		<span class="subtitle"><?php echo trim($this->item->xreference); ?></span>
+		<?php $chapeu = TemplateContentChapeuHelper::get($this->item); ?>
+		<?php if($chapeu !== ''): ?>
+		<span class="subtitle"><?php echo $chapeu; ?></span>
 		<?php endif; ?>
 
 		<?php if ($params->get('show_title')) : ?>
@@ -174,7 +175,7 @@ $canEdit	= $this->item->params->get('access-edit');
 		<?php if ($params->get('show_author') && !empty($this->item->author )): ?>
 		<li class="hide"><?php echo \Joomla\CMS\Language\Text::sprintf('COM_CONTENT_WRITTEN_BY', $author); ?></li>
 		<?php endif; ?>
-		<li class="hide"><?php echo (($author->state == 1)? 'publicado' : 'n&atilde;o publicado' ) ?></li>
+		<li class="hide"><?php echo (($this->item->state == 1)? 'publicado' : 'n&atilde;o publicado' ) ?></li>
 
 		<li><i class="icon-fixed-width icon-calendar"></i> <?php echo \Joomla\CMS\HTML\HTMLHelper::_('date', $this->item->publish_up, 'd/m/y'); ?></li>
 		<li><i class="icon-fixed-width icon-time"></i> <?php echo \Joomla\CMS\HTML\HTMLHelper::_('date', $this->item->publish_up, 'H\hi'); ?></li>

@@ -124,11 +124,18 @@ final class Egov extends CMSPlugin implements SubscriberInterface
         $factory       = $this->getApplication()->bootComponent('com_content')->getMVCFactory();
         $articleModel  = $factory->createModel('Article', 'Administrator', ['ignore_request' => true]);
 
+        [$hatFieldId, $hatFieldUnused] = $this->ensureHatField($userId);
+
         foreach ($data['articles'] as $article) {
             $marker = $this->marker('article', $article['id']);
             $id     = $this->findMarkerId('#__content', 'note', $marker);
 
             if ($id !== null) {
+                // Existing articles only receive the value while the field was never used, so edits are kept.
+                if ($hatFieldUnused) {
+                    $this->saveHat($hatFieldId, (int) $id, $article);
+                }
+
                 $this->ensureFeaturedArticle((int) $id, (int) $article['featured'] === 1);
                 continue;
             }
@@ -183,7 +190,9 @@ final class Egov extends CMSPlugin implements SubscriberInterface
                 throw new RuntimeException($articleModel->getError());
             }
 
-            $this->ensureFeaturedArticle((int) $articleModel->getItem()->id, (int) $article['featured'] === 1);
+            $newId = (int) $articleModel->getItem()->id;
+            $this->ensureFeaturedArticle($newId, (int) $article['featured'] === 1);
+            $this->saveHat($hatFieldId, $newId, $article);
         }
 
         return count($this->filterCategories($data['categories'], ['com_content']))
@@ -251,6 +260,82 @@ final class Egov extends CMSPlugin implements SubscriberInterface
         }
 
         return $ids;
+    }
+
+    /**
+     * Finds or creates the "chapeu" article field, which replaces the xreference column removed in Joomla 4.
+     *
+     * @return array{0: ?int, 1: bool} The field ID (null when fields are unavailable) and whether it has no values yet.
+     */
+    private function ensureHatField(int $userId): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__fields'))
+            ->where($db->quoteName('context') . ' = ' . $db->quote('com_content.article'))
+            ->where($db->quoteName('name') . ' = ' . $db->quote('chapeu'));
+        $id = $db->setQuery($query)->loadResult();
+
+        if ($id !== null) {
+            $id    = (int) $id;
+            $query = $db->getQuery(true)
+                ->select('COUNT(*)')
+                ->from($db->quoteName('#__fields_values'))
+                ->where($db->quoteName('field_id') . ' = ' . $id);
+
+            return [$id, (int) $db->setQuery($query)->loadResult() === 0];
+        }
+
+        if (
+            !ComponentHelper::isEnabled('com_fields')
+            || !$this->getApplication()->getIdentity()->authorise('core.create', 'com_content')
+        ) {
+            return [null, false];
+        }
+
+        $model = $this->getApplication()->bootComponent('com_fields')->getMVCFactory()
+            ->createModel('Field', 'Administrator', ['ignore_request' => true]);
+        $field = [
+            'id'              => 0,
+            'context'         => 'com_content.article',
+            'group_id'        => 0,
+            'title'           => 'Chapéu',
+            'name'            => 'chapeu',
+            'label'           => 'Chapéu',
+            'type'            => 'text',
+            'default_value'   => '',
+            'description'     => 'Texto curto exibido acima do título, para indicar o assunto.',
+            'note'            => '',
+            'required'        => 0,
+            'state'           => 1,
+            'access'          => 1,
+            'language'        => '*',
+            'ordering'        => 0,
+            'created_user_id' => $userId,
+            // The template shows the value itself, so the automatic display stays off.
+            'params'          => ['display' => '0', 'showlabel' => '0', 'display_readonly' => '2'],
+            'fieldparams'     => ['filter' => '', 'maxlength' => ''],
+        ];
+
+        if (!$model->save($field)) {
+            throw new RuntimeException($model->getError());
+        }
+
+        return [(int) $model->getState('field.id'), true];
+    }
+
+    private function saveHat(?int $fieldId, int $articleId, array $article): void
+    {
+        $value = trim((string) ($article['xreference'] ?? ''));
+
+        if ($fieldId === null || $value === '') {
+            return;
+        }
+
+        // insertObject() receives the row by reference.
+        $row = (object) ['field_id' => $fieldId, 'item_id' => (string) $articleId, 'value' => $value];
+        $this->getDatabase()->insertObject('#__fields_values', $row);
     }
 
     private function ensureFeaturedArticle(int $articleId, bool $featured): void
@@ -450,7 +535,8 @@ final class Egov extends CMSPlugin implements SubscriberInterface
         array $menuTypes,
         array $menuIds,
         array $categoryIds,
-        array $articleIds
+        array $articleIds,
+        array $contactIds
     ): int
     {
         $model = $this->getApplication()->bootComponent('com_modules')->getMVCFactory()
@@ -462,7 +548,7 @@ final class Egov extends CMSPlugin implements SubscriberInterface
             $sourceId = (int) $module['id'];
             $marker   = $this->marker('module', $sourceId);
 
-            $existingModuleId = $this->findModuleMarkerId($marker);
+            $existingModuleId = $this->findMarkerId('#__modules', 'note', $marker);
 
             if ($existingModuleId !== null) {
                 $this->removeLegacyModuleStyle($existingModuleId);
@@ -594,13 +680,19 @@ final class Egov extends CMSPlugin implements SubscriberInterface
                 $assigned[] = $menuIds[$sourceMenuId];
             }
 
+            $content = (string) ($module['content'] ?? '');
+
+            if ($moduleElement === 'mod_custom') {
+                $content = $this->rewriteContentLinks($content, $categoryIds, $articleIds, $contactIds, $menuIds);
+            }
+
             $sourceNote = trim((string) ($module['source_note'] ?? ''));
             $note       = $sourceNote === '' ? $marker : $marker . "\n" . $sourceNote;
             $record     = [
                 'id'         => 0,
                 'title'      => $module['title'],
                 'note'       => $note,
-                'content'    => $module['content'] ?? '',
+                'content'    => $content,
                 'ordering'   => (int) ($module['ordering'] ?? 0),
                 'position'   => $module['position'],
                 'published'  => 1,
@@ -675,8 +767,25 @@ final class Egov extends CMSPlugin implements SubscriberInterface
             $ids[(int) $menu['id']] = $id;
         }
 
+        // URL items may point to a menu item that is only created after them, so their links are resolved last.
+        foreach ($menus as $menu) {
+            if ($menu['type'] !== 'url' || !str_contains((string) $menu['link'], 'Itemid=')) {
+                continue;
+            }
+
+            $id    = (int) $ids[(int) $menu['id']];
+            $link  = $this->rewriteMenuLink($menu, $categoryIds, $articleIds, $contactIds, $ids);
+            $query = $this->getDatabase()->getQuery(true)
+                ->update($this->getDatabase()->quoteName('#__menu'))
+                ->set($this->getDatabase()->quoteName('link') . ' = :link')
+                ->where($this->getDatabase()->quoteName('id') . ' = :id')
+                ->bind(':link', $link)
+                ->bind(':id', $id);
+            $this->getDatabase()->setQuery($query)->execute();
+        }
+
         return count($data['menus']) + count($data['menu_types'])
-            + $this->createModules($data['modules'], $menuTypes, $ids, $categoryIds, $articleIds);
+            + $this->createModules($data['modules'], $menuTypes, $ids, $categoryIds, $articleIds, $contactIds);
     }
 
     private function createMenuTypes(array $menuTypes): array
@@ -778,7 +887,8 @@ final class Egov extends CMSPlugin implements SubscriberInterface
             'params'           => $this->rewriteMenuParams(
                 $menu,
                 $this->jsonArray($menu['params'], 'menu parameters'),
-                $categoryIds
+                $categoryIds,
+                $aliasTargetId
             ),
             'home'             => (int) ($menu['home'] ?? 0) === 1 ? 1 : 0,
             'language'         => '*',
@@ -889,8 +999,51 @@ final class Egov extends CMSPlugin implements SubscriberInterface
         return $link;
     }
 
-    private function rewriteMenuParams(array $menu, array $params, array $categoryIds): array
-    {
+    private function rewriteContentLinks(
+        string $content,
+        array $categoryIds,
+        array $articleIds,
+        array $contactIds,
+        array $menuIds
+    ): string {
+        return preg_replace_callback(
+            '/(?<=\shref=")index\.php\?[^"]*(?=")/',
+            fn (array $match): string => htmlspecialchars(
+                $this->rewriteMenuLink(
+                    ['link' => html_entity_decode($match[0], ENT_QUOTES, 'UTF-8')],
+                    $categoryIds,
+                    $articleIds,
+                    $contactIds,
+                    $menuIds
+                ),
+                ENT_QUOTES,
+                'UTF-8'
+            ),
+            $content
+        ) ?? throw new RuntimeException('Could not rewrite the links of a module.');
+    }
+
+    private function rewriteMenuParams(
+        array $menu,
+        array $params,
+        array $categoryIds,
+        ?int $aliasTargetId = null
+    ): array {
+        // Joomla follows aliasoptions, not the link, to resolve an alias.
+        if ($aliasTargetId !== null) {
+            $params['aliasoptions'] = (string) $aliasTargetId;
+
+            return $params;
+        }
+
+        if (isset($params['featured_categories'])) {
+            foreach ((array) $params['featured_categories'] as $index => $sourceId) {
+                if ((int) $sourceId > 0) {
+                    $params['featured_categories'][$index] = (string) $this->categoryId((int) $sourceId, $categoryIds);
+                }
+            }
+        }
+
         if (
             !in_array($this->linkOption((string) $menu['link']), ['com_content', 'com_contact'], true)
             || !isset($params['catid'])
@@ -995,24 +1148,17 @@ final class Egov extends CMSPlugin implements SubscriberInterface
 
     private function findMarkerId(string $table, string $column, string $marker): ?int
     {
+        // Menu items and modules may keep their own note on the line after the marker.
+        $pattern = $marker . "\n%";
         $query = $this->getDatabase()->getQuery(true)
             ->select($this->getDatabase()->quoteName('id'))
             ->from($this->getDatabase()->quoteName($table))
-            ->where($this->getDatabase()->quoteName($column) . ' = :marker')
-            ->bind(':marker', $marker);
-        $id = $this->getDatabase()->setQuery($query)->loadResult();
-
-        return $id === null ? null : (int) $id;
-    }
-
-    private function findModuleMarkerId(string $marker): ?int
-    {
-        $pattern = '%' . $marker . '%';
-        $query = $this->getDatabase()->getQuery(true)
-            ->select($this->getDatabase()->quoteName('id'))
-            ->from($this->getDatabase()->quoteName('#__modules'))
-            ->where($this->getDatabase()->quoteName('note') . ' LIKE :marker')
-            ->bind(':marker', $pattern);
+            ->where(
+                '(' . $this->getDatabase()->quoteName($column) . ' = :marker OR '
+                . $this->getDatabase()->quoteName($column) . ' LIKE :pattern)'
+            )
+            ->bind(':marker', $marker)
+            ->bind(':pattern', $pattern);
         $id = $this->getDatabase()->setQuery($query)->loadResult();
 
         return $id === null ? null : (int) $id;

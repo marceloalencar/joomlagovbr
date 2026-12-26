@@ -46,14 +46,26 @@ class ModeloArticle_content
 
 
 		//Traz o resultado do chapeu se existir
-		$hatField = (string) $params->get('chapeu', '');
+		$hatField  = (string) $params->get('chapeu', '');
+		$escapeHat = false;
 
 		if ($hatField !== '' && $hatField !== '0' && $hatField !== 'nenhum') {
 			$hatField = str_starts_with($hatField, 'cont.') ? substr($hatField, 5) : $hatField;
 			$allowedHatFields = ['created', 'metadesc', 'metakey', 'modified', 'publish_up', 'title'];
 
-			if ($hatField === 'xreference') {
-				$query->select($db->quote('') . ' AS chapeu');
+			// xreference foi removido no Joomla 4: módulos antigos passam a ler o campo personalizado.
+			if ($hatField === 'chapeu' || $hatField === 'xreference') {
+				$hatQuery = $db->getQuery(true)
+					->select('MIN(' . $db->quoteName('fv.value') . ')')
+					->from($db->quoteName('#__fields_values', 'fv'))
+					->join('INNER', $db->quoteName('#__fields', 'f') . ' ON f.id = fv.field_id')
+					->where('f.context = ' . $db->quote('com_content.article'))
+					->where('f.name = ' . $db->quote('chapeu'))
+					->where('f.state = 1')
+					->where('f.access IN (' . $groupList . ')')
+					->where('fv.item_id = ' . $query->castAs('CHAR', 'cont.id'));
+				$query->select('(' . $hatQuery . ') AS chapeu');
+				$escapeHat = true;
 			} elseif (!in_array($hatField, $allowedHatFields, true)) {
 				throw new RuntimeException('Unsupported mod_chamadas article field: ' . $hatField);
 			} else {
@@ -164,6 +176,10 @@ class ModeloArticle_content
 		$lista_counter = count($lista);
 
 		for ($i=0; $i < $lista_counter; $i++) {
+
+			if ($escapeHat) {
+				$lista[$i]->chapeu = htmlspecialchars(trim((string) $lista[$i]->chapeu), ENT_QUOTES, 'UTF-8');
+			}
 
 			//chapeu e title
 			if($params->get('chapeu') && $params->get('chapeu') != '0'  && $params->get('chapeu') != 'nenhum')

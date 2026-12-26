@@ -23,6 +23,8 @@ class ModVideosDestaqueHelper
 
         if (is_string($items)) {
             $items = json_decode($items, true);
+        } elseif (is_object($items)) {
+            $items = get_object_vars($items);
         }
 
         if (!is_array($items)) {
@@ -51,7 +53,7 @@ class ModVideosDestaqueHelper
 
         $videos = [];
 
-        foreach (array_slice($items, 0, 3) as $item) {
+        foreach (array_slice($items, 0, 10) as $item) {
             if (is_object($item)) {
                 $item = get_object_vars($item);
             }
@@ -71,6 +73,7 @@ class ModVideosDestaqueHelper
             $videos[] = [
                 'url'         => $url,
                 'embed_url'   => $embedUrl,
+                'thumbnail'   => 'https://i.ytimg.com/vi/' . basename($embedUrl) . '/hqdefault.jpg',
                 'name'        => (string) ($item['name'] ?? ''),
                 'description' => (string) ($item['description'] ?? ''),
             ];
@@ -131,14 +134,15 @@ class ModVideosDestaqueHelper
         if ($menuId > 0) {
             $menuItem = Factory::getApplication()->getMenu()->getItem($menuId);
 
-            return $menuItem ? Route::_('index.php?Itemid=' . $menuItem->id) : '';
+            return $menuItem ? Route::_('index.php?Itemid=' . $menuItem->id, false) : '';
         }
 
         $articleId = (int) $params->get('url_link_footer_article', 0);
 
         if ($articleId > 0) {
             return Route::_(
-                ContentRouteHelper::getArticleRoute($articleId)
+                ContentRouteHelper::getArticleRoute($articleId),
+                false
             );
         }
 

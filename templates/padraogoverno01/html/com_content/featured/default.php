@@ -85,21 +85,22 @@ require __DIR__.'/../category/_helper.php';
 <?php
 	$introcount=(count($this->intro_items));
 	$counter=0;
+	$columns = max(1, (int) $this->params->get('num_columns', 1));
 ?>
 <?php if (!empty($this->intro_items)) : ?>
 
 	<?php foreach ($this->intro_items as $key => &$item) : ?>
 		<?php
 			$key= ($key-$leadingcount)+1;
-			$rowcount=( ((int)$key-1) %	(int) $this->columns) +1;
-			$row = $counter / $this->columns ;
+			$rowcount=( ((int)$key-1) % $columns) +1;
+			$row = (int) floor($counter / $columns);
 
 			if ($rowcount==1) : ?>
 			<div class="tile-list-1">
-			<div class="items-row cols-<?php echo (int) $this->columns;?> <?php echo 'row-'.$row ; ?> row-fluid">
+			<div class="items-row cols-<?php echo $columns;?> <?php echo 'row-'.$row ; ?> row-fluid">
 			<?php endif; ?>
 
-			<div class="tileItem item column-<?php echo $rowcount;?><?php echo $item->state == 0 ? ' system-unpublished' : null; ?> span<?php echo 12/((int) $this->columns);?>">
+			<div class="tileItem item column-<?php echo $rowcount;?><?php echo $item->state == 0 ? ' system-unpublished' : null; ?> span<?php echo 12 / $columns;?>">
 				<?php
 					$this->item = &$item;
 					echo $this->loadTemplate('item');
@@ -107,7 +108,7 @@ require __DIR__.'/../category/_helper.php';
 			</div>
 			<?php $counter++; ?>
 		
-			<?php if (($rowcount == $this->columns) or ($counter ==$introcount)): ?>
+			<?php if (($rowcount == $columns) or ($counter ==$introcount)): ?>
 			</div>
 			</div>
 			<?php endif; ?>

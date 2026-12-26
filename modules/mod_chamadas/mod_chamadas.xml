@@ -220,7 +220,7 @@
 				<field
 					name="chapeu"
 					type="text"
-					default="cont.xreference"
+					default="chapeu"
 					label="MOD_CHAMADA_FIELD_CHAPEU_LABEL"
 					description="MOD_CHAMADA_FIELD_CHAPEU_DESC"
 					size="30"

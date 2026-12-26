@@ -12,6 +12,7 @@ defined('_JEXEC') or die;
 require_once JPATH_SITE . '/templates/' . $this->template . '/helper.php';
 TmplPadraoGoverno01Helper::init($this);
 $active_item = TmplPadraoGoverno01Helper::getActiveItemid();
+$is_home = TmplPadraoGoverno01Helper::isHomePage($active_item);
 
 ?>
 <!DOCTYPE html>
@@ -156,7 +157,7 @@ $active_item = TmplPadraoGoverno01Helper::getActiveItemid();
 						</div>
 						<!-- fim #navigation.span3 -->
 					<?php endif; ?>
-					<div id="content" class="<?php if ($this->countModules("menu-principal")) : ?>span9<?php else : ?>span12 full<?php endif; ?><?php if (!TmplPadraoGoverno01Helper::isOnlyModulesPage() || @$active_item->home != 1) : ?> internas<?php endif; ?>">
+					<div id="content" class="<?php if ($this->countModules("menu-principal")) : ?>span9<?php else : ?>span12 full<?php endif; ?><?php if (!TmplPadraoGoverno01Helper::isOnlyModulesPage() || !$is_home) : ?> internas<?php endif; ?>">
 						<section id="content-section">
 							<span class="hide">Início do conteúdo da página</span>
 
@@ -166,7 +167,7 @@ $active_item = TmplPadraoGoverno01Helper::getActiveItemid();
 								</div>
 							<?php endif; ?>
 
-							<?php if (@$active_item->home == 1) :
+							<?php if ($is_home) :
 								?>
 
 								<jdoc:include type="modules" name="pagina-inicial" style="container" headerLevel="2" />

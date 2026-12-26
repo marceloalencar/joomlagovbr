@@ -73,9 +73,9 @@ $listDirn	= $this->escape($this->state->get('list.direction'));
 					</div>
 					<?php endif; ?>
 					
-					<?php $externalReference = trim((string) ($article->xreference ?? '')); ?>
-					<?php if ($externalReference !== '') : ?>
-					<span class="subtitle"><?php echo htmlspecialchars($externalReference, ENT_QUOTES, 'UTF-8'); ?></span>
+					<?php $chapeu = TemplateContentChapeuHelper::get($article); ?>
+					<?php if ($chapeu !== '') : ?>
+					<span class="subtitle"><?php echo $chapeu; ?></span>
 					<?php endif; ?>
 					<h2 class="tileHeadline">
 	              		<a href="<?php echo \Joomla\CMS\Router\Route::_(\Joomla\Component\Content\Site\Helper\RouteHelper::getArticleRoute($article->slug, $article->catid)); ?>"><?php echo $article->title ?></a>
@@ -103,7 +103,9 @@ $listDirn	= $this->escape($this->state->get('list.direction'));
 						// var_dump($article);
 						$author = $article->created_by_alias ? $article->created_by_alias : $article->author;
 						?>
+						<?php if ($this->params->get('list_show_author')) : ?>
 						<li class="hide"><?php echo \Joomla\CMS\Language\Text::sprintf('COM_CONTENT_WRITTEN_BY', $author); ?></li>
+						<?php endif; ?>
 						<li class="hide"><?php echo (($article->state == 1)? 'publicado' : 'n&atilde;o publicado' ) ?></li>
 		
 						<li><i class="icon-fixed-width icon-calendar"></i> <?php echo \Joomla\CMS\HTML\HTMLHelper::_('date', $article->publish_up, 'd/m/y'); ?></li>

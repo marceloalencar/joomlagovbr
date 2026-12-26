@@ -9,6 +9,8 @@
 // no direct access
 defined('_JEXEC') or die;
 
+require_once __DIR__ . '/../_chapeu.php';
+
 class TemplateContentCategoryHelper {
 
 	static function getAuthorByUserId( $id )
@@ -161,7 +163,7 @@ class TemplateContentCategoryHelper {
 	static function displayMetakeyLinks( $metakey, $link = '' )
 	{
 		if(empty($link))
-			$link = 'index.php?ordering=newest&searchphrase=all&limit=20&areas[0]=contenttags&Itemid=181&option=com_search&searchword=';
+			$link = \Joomla\Component\Finder\Site\Helper\RouteHelper::getSearchRoute() . '&q=';
 
 		$keys = explode(',', $metakey);
 		$count_keys = count($keys);

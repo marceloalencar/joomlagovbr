@@ -22,14 +22,14 @@
 	</files>
 	<config>
 		<fields name="params">
-			<fieldset name="basic" addfieldpath="/modules/mod_videosdestaque/fields">
+			<fieldset name="basic">
 				<field name="list_videos"
 					type="subform"
-					description="Informe itens caso a requisição seja feita manualmente."
+					description="Informe até 10 vídeos. O layout padrão exibe os 3 primeiros."
 					label="Lista manual de itens"
 					default="{&quot;url&quot;:[&quot;&quot;],&quot;name&quot;:[&quot;&quot;],&quot;description&quot;:[&quot;&quot;]}"
 					multiple="true"
-					max="3"
+					max="10"
 					layout="joomla.form.field.subform.repeatable-table"
 					>
 					
@@ -95,12 +95,6 @@
 			<fieldset
 				name="advanced">
 				<field name="layout" type="modulelayout" label="JFIELD_ALT_LAYOUT_LABEL" description="JFIELD_ALT_MODULE_LAYOUT_DESC" />
-
-				<field
-					name="limitar_caracteres"
-					type="text"
-					label="Valor padrão para limitar caracteres"
-					default="120" />
 
 				<field
 					name="moduleclass_sfx"

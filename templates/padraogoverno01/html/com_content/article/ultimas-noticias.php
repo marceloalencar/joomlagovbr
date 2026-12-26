@@ -24,8 +24,9 @@ if($this->item->catid <= 2)
 ?>
 
 <div class="item-page<?php echo $this->pageclass_sfx?>">
-<?php if ( @$this->item->xreference != '') : ?>
-	<span class="documentCategory"><?php echo $this->escape($this->item->xreference); ?></span>
+<?php $chapeu = TemplateContentChapeuHelper::get($this->item); ?>
+<?php if ($chapeu !== '') : ?>
+	<span class="documentCategory"><?php echo $chapeu; ?></span>
 <?php elseif ($this->params->get('show_page_heading')) : ?>
 	<span class="documentCategory"><?php echo $this->escape($this->params->get('page_heading')); ?></span>
 <?php elseif ($params->get('show_category')) : ?>

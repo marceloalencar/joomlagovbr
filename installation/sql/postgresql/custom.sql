@@ -176,3 +176,20 @@ WHERE "type" = 'plugin'
   AND "folder" = 'sampledata'
   AND "element" IN ('blog', 'multilang')
   AND "client_id" = 0;
+
+-- Campo de artigo "Chapéu", lido pelo template padraogoverno01 e pelo mod_chamadas (substitui o xreference do Joomla 3).
+INSERT INTO "#__fields" ("asset_id", "context", "group_id", "title", "name", "label", "default_value", "type", "note", "description", "state", "required", "only_use_in_subform", "ordering", "params", "fieldparams", "language", "created_time", "created_user_id", "modified_time", "modified_by", "access")
+SELECT 0, 'com_content.article', 0, 'Chapéu', 'chapeu', 'Chapéu', '', 'text', '', 'Texto curto exibido acima do título, para indicar o assunto.', 1, 0, 0, 0, '{"display":"0","showlabel":"0","display_readonly":"2"}', '{"filter":"","maxlength":""}', '*', CURRENT_TIMESTAMP, 0, CURRENT_TIMESTAMP, 0, 1
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM "#__fields"
+  WHERE "context" = 'com_content.article'
+    AND "name" = 'chapeu'
+);
+
+-- Esconde o autor (artigos e listas) e os botões "anterior/próximo" em todo o site.
+UPDATE "#__extensions"
+SET "params" = REPLACE(REPLACE(REPLACE("params", '"show_author":"1"', '"show_author":"0"'), '"show_item_navigation":"1"', '"show_item_navigation":"0"'), '"list_show_author":"1"', '"list_show_author":"0"')
+WHERE "type" = 'component'
+  AND "element" = 'com_content'
+  AND "client_id" = 1;

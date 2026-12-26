@@ -20,6 +20,8 @@ if (!@isset($this->params)) {
 }
 TmplPadraoGoverno01Helper::clearDefaultScripts($this);
 $active_item = TmplPadraoGoverno01Helper::getActiveItemid();
+$error_code = (int) $this->error->getCode();
+$error_message = htmlspecialchars($this->error->getMessage(), ENT_QUOTES, 'UTF-8');
 // var_dump($active_item);die()
 ?>
 <!DOCTYPE html>
@@ -36,7 +38,7 @@ $active_item = TmplPadraoGoverno01Helper::getActiveItemid();
 	<!--[if lt IE 8]><link rel="stylesheet" href="<?php echo $this->baseurl; ?>/templates/<?php echo $this->template; ?>/css/ie7.css" /><link rel="stylesheet" href="font-awesome/css/font-awesome-ie7.min.css" /><![endif]-->
 	<?php if (TmplPadraoGoverno01Helper::beforeHead('local_jquery', $this)) TmplPadraoGoverno01Helper::getJqueryScripts($this); ?>
 	<?php if (TmplPadraoGoverno01Helper::beforeHead('local_mainscript', $this)) TmplPadraoGoverno01Helper::getTemplateMainScripts($this); ?>
-	<title>Erro <?php echo $this->error->getCode(); ?> - <?php echo $this->error->getMessage(); ?></title>
+	<title>Erro <?php echo $error_code; ?> - <?php echo $error_message; ?></title>
 	<link href="<?php echo $this->baseurl; ?>/templates/<?php echo $this->template; ?>/favicon.ico" rel="shortcut icon" type="image/vnd.microsoft.icon" />
 	<?php if (TmplPadraoGoverno01Helper::afterHead('local_jquery', $this)) TmplPadraoGoverno01Helper::getJqueryScripts($this); ?>
 	<?php if (TmplPadraoGoverno01Helper::afterHead('local_mainscript', $this)) TmplPadraoGoverno01Helper::getTemplateMainScripts($this); ?>
@@ -150,11 +152,17 @@ $active_item = TmplPadraoGoverno01Helper::getActiveItemid();
 							<span class="hide">Início do conteúdo da página</span>
 							<div class="row-fluid">
 								<h1 class="documentFirstHeading">
-									Erro <?php echo $this->error->getCode(); ?>
+									Erro <?php echo $error_code; ?>
 								</h1>
 								<div class="subtitle">
-									<h2><?php echo $this->error->getMessage(); ?></h2>
+									<h2><?php echo $error_message; ?></h2>
+									<?php if ($error_code === 404) : ?>
 									<p>Pedimos desculpas pelo inconveniente, mas a página que você estava tentando acessar não existe neste endereço.</p>
+									<?php elseif ($error_code === 403) : ?>
+									<p>Você não tem permissão para acessar esta página.</p>
+									<?php else : ?>
+									<p>Pedimos desculpas pelo inconveniente, mas ocorreu um erro ao carregar esta página. Tente novamente mais tarde.</p>
+									<?php endif; ?>
 									<p>
 										Se você está certo que o endereço informado está correto mas está encontrando um erro, por favor entre em <a href="<?php echo $this->baseurl; ?>/index.php/contato">contato</a>.</p>
 									<p>Obrigado.</p>
@@ -164,7 +172,7 @@ $active_item = TmplPadraoGoverno01Helper::getActiveItemid();
 								<ol>
 									<li><?php echo \Joomla\CMS\Language\Text::_('JERROR_LAYOUT_AN_OUT_OF_DATE_BOOKMARK_FAVOURITE'); ?></li>
 									<li><?php echo \Joomla\CMS\Language\Text::_('JERROR_LAYOUT_SEARCH_ENGINE_OUT_OF_DATE_LISTING'); ?></li>
-									<li><?php echo \Joomla\CMS\Language\Text::_('JERROR_LAYOUT_MIS_TYPED_ADDRESS'); ?></li>
+									<li><?php echo \Joomla\CMS\Language\Text::_('JERROR_LAYOUT_MISTYPED_ADDRESS'); ?></li>
 									<li><?php echo \Joomla\CMS\Language\Text::_('JERROR_LAYOUT_YOU_HAVE_NO_ACCESS_TO_THIS_PAGE'); ?></li>
 									<li><?php echo \Joomla\CMS\Language\Text::_('JERROR_LAYOUT_REQUESTED_RESOURCE_WAS_NOT_FOUND'); ?></li>
 									<li><?php echo \Joomla\CMS\Language\Text::_('JERROR_LAYOUT_ERROR_HAS_OCCURRED_WHILE_PROCESSING_YOUR_REQUEST'); ?></li>
@@ -183,7 +191,7 @@ $active_item = TmplPadraoGoverno01Helper::getActiveItemid();
 								<br />
 								<h3>Informações técnicas</h3>
 								<div id="techinfo" class="error">
-									<p><?php echo htmlspecialchars($this->error->getMessage()); ?></p>
+									<p><?php echo $error_message; ?></p>
 									<p>
 										<?php if ($this->debug) :
 											echo $this->renderBacktrace();

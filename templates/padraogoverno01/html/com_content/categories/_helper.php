@@ -37,7 +37,7 @@ class TemplateContentCategoriesHelper extends TemplateContentCategoryHelper {
 		if(is_null($metadata))
 			return '';
 
-		if($metadata->author != '')
+		if(!empty($metadata->author))
 			return $metadata->author;
 
 		return '';

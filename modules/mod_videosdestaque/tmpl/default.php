@@ -8,6 +8,9 @@
  */
 
 defined('_JEXEC') or die;
+
+// Este layout exibe os videos lado a lado, em no maximo 3 colunas.
+$items = array_slice($items, 0, 3);
 ?>
 <div class="row-fluid chamadas-secundarias">
 <?php foreach ($items as $item): ?>

@@ -122,6 +122,40 @@ class TmplPadraoGoverno01Helper
 		return Factory::getApplication()->getMenu()->getActive();
 	}
 
+	/**
+	 * Informa se a requisicao e mesmo a pagina inicial. O Joomla tambem ativa o menu
+	 * inicial em paginas sem item de menu proprio, como artigos abertos por um modulo.
+	 */
+	static function isHomePage($activeItem)
+	{
+		if (!$activeItem || (int) $activeItem->home !== 1)
+			return false;
+
+		$input = Factory::getApplication()->getInput();
+
+		foreach (array('option', 'view', 'id') as $key) {
+			$expected = $activeItem->query[$key] ?? null;
+			$current  = $input->getString($key, '');
+
+			if ($current === '')
+				continue;
+
+			if ($key === 'id') {
+				// So compara o id quando a pagina inicial tambem tem um; ele pode vir como "10:alias".
+				if ($expected === null)
+					continue;
+
+				$expected = (int) $expected;
+				$current  = (int) $current;
+			}
+
+			if ((string) $expected !== (string) $current)
+				return false;
+		}
+
+		return true;
+	}
+
 	static function isBootstrapCssNeededForComponent()
 	{
 		$input  = Factory::getApplication()->getInput();

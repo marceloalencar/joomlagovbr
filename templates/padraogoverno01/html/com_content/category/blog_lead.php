@@ -22,8 +22,9 @@ $canEdit	= $this->item->params->get('access-edit');
 	<?php endif; ?>
 	
 	<div class="tileHeader">
-		<?php if(@isset($this->item->xreference) && @$this->item->xreference != ''): ?>
-		<span class="subtitle"><?php echo trim($this->item->xreference); ?></span>
+		<?php $chapeu = TemplateContentChapeuHelper::get($this->item); ?>
+		<?php if($chapeu !== ''): ?>
+		<span class="subtitle"><?php echo $chapeu; ?></span>
 		<?php endif; ?>
 
 		<?php if ($params->get('show_title')) : ?>
