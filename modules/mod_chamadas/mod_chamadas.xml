@@ -229,14 +229,14 @@
 					name="largura_px"
 					type="text"
 					label="Largura em pixels"
-					description="Informar a largura que o item deverá conter em pixels. Considerar responsividade para a regra. Caso não seja informado altura ou largura, o padrão será 705x150"
+					description="Informar a largura que o item deverá conter em pixels. Considerar responsividade para a regra. Caso não seja informado, a imagem ocupa a largura disponível e mantém a proporção"
 					filter="integer"
 				/>
 				<field
 					name="altura_px"
 					type="text"
 					label="Altura em pixels. Ex: 150"
-					description="Informar a altura que o item deverá conter em pixels. Considerar responsividade para a regra. Caso não seja informado altura ou largura, o padrão será 705x150"
+					description="Informar a altura que o item deverá conter em pixels. Considerar responsividade para a regra. Caso não seja informado, a imagem ocupa a largura disponível e mantém a proporção"
 					filter="integer"
 				/>
 			</fieldset>
