@@ -203,6 +203,11 @@ main div.container {
         .twitter-content, .facebook-content { min-height:350px; overflow: hidden;
             iframe{ min-height:350px; background: @cor-branco; }
         }
+        //texto exibido enquanto o X nao monta a linha do tempo, ou se ela falhar
+        a.twitter-timeline { display:block; padding:60px 20px; text-align:center; }
+        .footer { border-top:1px solid @border-color; padding:3px 12px 6px 12px; text-align:right;
+            a { font-size:0.85em; color:@cor-module-outstanding-link-padrao; }
+        }
      }
      .module-box-01-top-adjust { margin-top:29px; }
      .module-htmllist-01 {        

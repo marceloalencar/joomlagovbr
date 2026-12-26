@@ -9,7 +9,7 @@
   <authorEmail>ricardo.rm2@gmail.com</authorEmail>
   <authorUrl />
   <version>6.0.0</version>
-  <description>Módulo de Redes Sociais - Twitter e Facebook. Para o funcionamento correto é necessário ter as bibliotecas(javascript) do bootstrap e JQuery no templete do projeto.</description>
+  <description>Módulo de Redes Sociais - X (Twitter) e Facebook. Para o funcionamento correto é necessário ter as bibliotecas(javascript) do bootstrap e JQuery no templete do projeto.</description>
   <files>
     <filename module="mod_redes_sociais">mod_redes_sociais.php</filename>
     <folder>tmpl</folder>
@@ -22,40 +22,32 @@
     <fields name="params">
       <fieldset name="basic" label="Primeiro item">
         <field name="first_item" type="radio" default="twitter" label="Primeiro item" description="Escolha o item que será apresentado primeiro.">
-          <option value="twitter">Twitter</option>
+          <option value="twitter">X (Twitter)</option>
           <option value="facebook">Facebook</option>
         </field>
       </fieldset>
-      <fieldset name="twitter" label="Twitter - Configurações">
-        <field name="twitter_height" type="text" default="350" label="Altura do módulo" description="Altura do módulo twitter. Não é necessário acrescentar 'px' ao final do valor." />
-        <field name="twitter_widget_id" type="text" default="" label="Widget ID" description="ID do widget no twitter. Necessário gerar o widget no twitter para passar o número de ID do widget." />
-        <field name="twitter_user" type="text" default="" label="Usuário do Twitter" description="Conta de usuário do twitter/canal." />
-        <field name="twitter_text_link_error" type="text" default="Microblog" label="Texto - Link da mensagem de erro" description="Quando ocorre um erro e o módulo de twitter não é carregado é apresentado um link para a Conta do twitter configurada, mas você pode alterar o texto do link. Ex: Acesse o Microblog Portal Brasil." size="55" />
-        <field name="twitter_class" type="text" default="" label="Classe módulo Twitter" description="classe css adicional para módulo twitter" />
+      <fieldset name="twitter" label="X (Twitter) - Configurações">
+        <field name="twitter_height" type="text" default="350" label="Altura do módulo" description="Altura da linha do tempo do X, em pixels. Mínimo de 200. Não é necessário acrescentar 'px' ao final do valor." />
+        <field name="twitter_user" type="text" default="" label="Usuário do X (Twitter)" description="Nome de usuário ou endereço do perfil. Ex: govbr" />
+        <field name="twitter_text_link_error" type="text" default="Acesse o perfil no X (Twitter)" label="Texto do link para o perfil" description="Link exibido abaixo da linha do tempo. O X pode não mostrar as publicações a visitantes sem login." size="55" />
+        <field name="twitter_class" type="text" default="" label="Classe do módulo X (Twitter)" description="classe css adicional para o módulo do X (Twitter)" />
 
       </fieldset>
       <fieldset name="facebook" label="Facebook - Configurações">
         <field name="facebook_appId" type="text" default="" label="Facebook AppId" description="Insira Id de desenvolvedor de apps do facebook se você possuir." />
-        <field name="facebook_page_url" type="text" default="" label="Facebook Page URL." description="URL da página do Facebook. Ex: www.facebook.com/ministeriodaeducacao"  size="55" />
-        <field name="facebook_width" type="text" default="234" label="Largura" description="A largura do módulo facebook em pixels. Inserir somente o número, não e necessário colocar 'px'. Largura mínima é de 230." />
-        <field name="facebook_height" type="text" default="350" label="Altura" description="Altura do módulo Facebook em pixels. Inserir somente o número, não e necessário colocar 'px'." />
-        <field name="facebook_colorscheme" type="list" default="light" label="Esquema de cores" description="Esquema de cores padrão do módulo.">
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
-        </field>
-        <field name="facebook_show_faces" type="list" default="false" label="Exibir fotos de perfil" description="Especifica se deve exibir fotos de perfil de pessoas que gostam da página.">
+        <field name="facebook_page_url" type="text" default="" label="Facebook Page URL." description="URL da página do Facebook. Ex: https://www.facebook.com/govbrasil" size="55" />
+        <field name="facebook_text_link_error" type="text" default="Acesse a página no Facebook" label="Texto do link para a página" description="Link exibido abaixo do conteúdo do Facebook." size="55" />
+        <field name="facebook_width" type="text" default="234" label="Largura" description="A largura do módulo facebook em pixels. Inserir somente o número, não e necessário colocar 'px'. De 180 a 500." />
+        <field name="facebook_height" type="text" default="500" label="Altura" description="Altura do módulo Facebook em pixels. Inserir somente o número, não e necessário colocar 'px'. Mínimo de 70; use 500 ou mais para as publicações aparecerem abaixo do cabeçalho." />
+        <field name="facebook_show_faces" type="list" default="false" label="Exibir fotos de perfil" description="Especifica se deve exibir fotos de perfil de pessoas que gostam da página. O Facebook pode ignorar esta opção.">
           <option value="true">Sim</option>
           <option value="false">Não</option>
         </field>
-        <field name="facebook_header" type="list" default="true" label="Cabeçalho do módulo" description="Especifica se deve exibir o cabeçalho Facebook no topo do módulo.">
+        <field name="facebook_header" type="list" default="true" label="Exibir foto de capa" description="Especifica se deve exibir a foto de capa da página no topo do módulo. O Facebook pode ignorar esta opção.">
           <option value="true">Sim</option>
           <option value="false">Não</option>
         </field>
-        <field name="facebook_stream" type="list" default="true" label="Exibir Stream" description="Especifica se deve exibir um fluxo das últimas mensagens na página">
-          <option value="true">Sim</option>
-          <option value="false">Não</option>
-        </field>
-        <field name="facebook_show_border" type="list" default="true" label="Exibir borda" description="Especifica se deve ou não mostrar uma borda ao redor do módulo facebook.">
+        <field name="facebook_stream" type="list" default="true" label="Exibir publicações" description="Especifica se deve exibir as últimas publicações da página.">
           <option value="true">Sim</option>
           <option value="false">Não</option>
         </field>
